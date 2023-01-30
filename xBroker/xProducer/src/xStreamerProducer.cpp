@@ -82,20 +82,24 @@ xstreamerErr_t  XStreamerProducer::PrepareVIN()
 	vin_param.vin_fps = vin_fps;
 #ifdef S2L35M
 	vin_param.bayer_pattern = VINDEV_BAYER_PATTERN_BG;
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : Initilizing bayer_pattern to default %d\n", __FILE__, __LINE__, vin_param.bayer_pattern);
+#elif defined(S3L)
+	vin_param.bayer_pattern = VINDEV_BAYER_PATTERN_AUTO;
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : Initilizing bayer_pattern to default %d\n", __FILE__, __LINE__, vin_param.bayer_pattern);
 #else
-        if (AMBA_VIDEO_LINEAR_MODE == hdr_mode) {
-                vin_param.bayer_pattern = VINDEV_BAYER_PATTERN_AUTO;
-                RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : Initilizing bayer_pattern to %d\n", __FILE__, __LINE__,vin_param.bayer_pattern);
-        }
-        else if (AMBA_VIDEO_2X_HDR_MODE == hdr_mode) {
-                // VINDEV_BAYER_PATTERN_GR=2 ,  VINDEV_BAYER_PATTERN_AUTO=255, VINDEV_BAYER_PATTERN_BG=1
-                vin_param.bayer_pattern = VINDEV_BAYER_PATTERN_GR;
-                RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : Initilizing bayer_pattern to %d\n", __FILE__, __LINE__,vin_param.bayer_pattern);
-        }
-        else {
-                vin_param.bayer_pattern = VINDEV_BAYER_PATTERN_AUTO;
-                RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : hdr_mode not found, Initilizing bayer_pattern to default %d\n", __FILE__, __LINE__,vin_param.bayer_pattern);
-        }
+	if (AMBA_VIDEO_LINEAR_MODE == hdr_mode) {
+		vin_param.bayer_pattern = VINDEV_BAYER_PATTERN_AUTO;
+		RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : Initilizing bayer_pattern to %d\n", __FILE__, __LINE__,vin_param.bayer_pattern);
+	}
+	else if (AMBA_VIDEO_2X_HDR_MODE == hdr_mode) {
+		// VINDEV_BAYER_PATTERN_GR=2 ,  VINDEV_BAYER_PATTERN_AUTO=255, VINDEV_BAYER_PATTERN_BG=1
+		vin_param.bayer_pattern = VINDEV_BAYER_PATTERN_GR;
+		RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : Initilizing bayer_pattern to %d\n", __FILE__, __LINE__,vin_param.bayer_pattern);
+	}
+	else {
+		vin_param.bayer_pattern = VINDEV_BAYER_PATTERN_AUTO;
+		RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : hdr_mode not found, Initilizing bayer_pattern to default %d\n", __FILE__, __LINE__,vin_param.bayer_pattern);
+	}
 #endif
 
 	RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : vin_param.vsrc_id = %d ,vin_param.vin_mode= %d, flip =%d ,vin-mirror =%d,vin-hdr_mode=%d,vin_fps=%d	\n", __FILE__, __LINE__, vin_param.vsrc_id,vin_param.vin_mode,vin_param.flip,vin_param.mirror,vin_param.hdr_mode,vin_param.vin_fps);
