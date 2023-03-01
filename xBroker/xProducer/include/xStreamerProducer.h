@@ -189,6 +189,8 @@ class XStreamerProducer : public XStreamerAgent
     stream_hal_bitrate_config bitrate_config;
     FileUtils     m_settings;
     int m_maxStreams;
+    int m_hdr_mode;
+
     private:
 
     /* prepare all the camera resorces */
@@ -266,6 +268,9 @@ class XStreamerProducer : public XStreamerAgent
     xstreamerErr_t InitOverlay();
     xstreamerErr_t SetOverlay(overlayInfo *overlay_Info);
     xstreamerErr_t DisableOverlay(overlayStreamID streamId, overlayAreaID areaId);
+
+    /* HDR APIs */
+    xstreamerErr_t SetHDRMode( u16 hdr_mode );
 
     /*API to get the hardware time */
     unsigned long GetTime();

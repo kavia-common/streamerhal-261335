@@ -23,7 +23,7 @@
 @param      : void
 @ret        : void
 */
-XStreamerProducer::XStreamerProducer()
+XStreamerProducer::XStreamerProducer() : m_hdr_mode(-1)
 {
 	RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : Invoked XStreamerProducer Constructor\n", __FILE__, __LINE__);
 }
@@ -66,6 +66,16 @@ xstreamerErr_t  XStreamerProducer::PrepareVIN()
 #endif
 	int hdr_mode = AMBA_VIDEO_LINEAR_MODE;
 	m_settings.get("vin-hdr_mode",hdr_mode);
+
+	//Skip HDR mode from config file if already set.
+	if (m_hdr_mode != -1) {
+		RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : Skip the HDR mode(%d) from config file. HDR mode is %d\n", __FILE__, __LINE__, hdr_mode, m_hdr_mode);
+		hdr_mode = m_hdr_mode;
+	}
+	else {
+		RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : Apply the HDR mode(%d) from config file. HDR mode is %d\n", __FILE__, __LINE__, hdr_mode, hdr_mode);
+	}
+
 	vin_param.hdr_mode = hdr_mode;
 	int vin_fps = VIN_FRAMERATE;
 	m_settings.get("vin-fps",vin_fps);
@@ -2304,6 +2314,19 @@ xstreamerErr_t XStreamerProducer::DisableOverlay(overlayStreamID streamId, overl
 	}
 
 	RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : DisableOverlay success\n", __FILE__, __LINE__);
+	return XSTREAMER_SUCCESS;
+}
+
+/*
+@desc		: API to disable/enable HDR
+@param		: hdr mode
+@ret		:  0: XSTREAMER_SUCCESS
+		: -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerProducer::SetHDRMode( u16 hdr_mode )
+{
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : Setting HDR mode: %d->%u \n", __FILE__, __LINE__, m_hdr_mode, hdr_mode);
+	m_hdr_mode = hdr_mode;
 	return XSTREAMER_SUCCESS;
 }
 

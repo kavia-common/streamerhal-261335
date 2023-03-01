@@ -628,6 +628,73 @@ xstreamerErr_t XStreamerConsumer::SetStreamConfig(u16 stream_id, stream_hal_stre
 }
 
 /*
+@desc       : API to initialize the CURL for updating the HDR mode
+@param      : hdr mode to be set
+@ret        :  0: XSTREAMER_SUCCESS
+            : -1: XSTREAMER_FAILURE
+*/
+CURL* XStreamerConsumer::SetHDRModeInitCurl(u16 hdr_mode )
+{
+    RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) :SetHDRModeInitCurl\n",__FILE__, __LINE__);
+
+    CURL *curl_handle = NULL;
+    CURLcode res;
+    char startRequest[500];
+
+    sprintf( startRequest, "127.0.0.1:8010/SetHDRMode&keyvalue=%d", hdr_mode);
+
+    curl_global_init( CURL_GLOBAL_ALL );
+    curl_handle = curl_easy_init(  );
+
+    //Empty CURL handle
+    if( curl_handle ==  NULL ) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) :SetHDRMode failed due to invalid curl handle\n",__FILE__, __LINE__);
+        return curl_handle;
+    }
+
+    curl_easy_setopt( curl_handle, CURLOPT_URL, startRequest );//setting the URL
+    curl_easy_setopt( curl_handle, CURLOPT_USERAGENT, "libcurl-agent/1.0" );
+
+
+    RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : SetHDRModeInitCurl done\n",__FILE__, __LINE__);
+    return curl_handle;
+}
+
+/*
+@desc       : API to set the HDR mode in the device
+@param      : hdr mode to be set
+@ret        :  0: XSTREAMER_SUCCESS
+            : -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerConsumer::SetHDRMode(u16 hdr_mode)
+{
+    RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : SetHRMode called\n",__FILE__, __LINE__);
+
+    CURL *curl_handle;
+
+    // Initialize CURL for reading the stream configuration
+    curl_handle = SetHDRModeInitCurl(hdr_mode);
+    if( curl_handle == NULL ) {
+        return XSTREAMER_FAILURE;
+    }
+
+    //Perform the operation
+    if( XSTREAMER_SUCCESS != PerformRequestedOperation(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to perform the operation - SetStreamConfig\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    //Close the CURL
+    if( XSTREAMER_SUCCESS != CurlCleanUp(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to release the CURL handle\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : SetHDRMode done\n",__FILE__, __LINE__);
+    return XSTREAMER_SUCCESS;
+}
+
+/*
 @desc       : API to set the bitrate of the specific video stream profile
 @param      : Flag used to identify video stream profile, valid range is 0~3
             : Bitrate to be set to the video stream profile

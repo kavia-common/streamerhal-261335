@@ -254,6 +254,8 @@ class XStreamerAgent
     virtual xstreamerErr_t SetOverlay(overlayInfo *overlay_Info) =0;
     virtual xstreamerErr_t DisableOverlay(overlayStreamID streamId, overlayAreaID areaId) =0;
 
+    virtual xstreamerErr_t SetHDRMode(u16 hdr_mode) =0;
+
     virtual ~XStreamerAgent(){};
 };
 

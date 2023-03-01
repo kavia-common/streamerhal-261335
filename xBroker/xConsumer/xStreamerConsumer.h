@@ -218,6 +218,8 @@ private:
     static size_t AudioStreamConfigDataCB(char *contents, size_t size, size_t nmemb,void *userp);
     size_t ParseAudioStreamConfigData(char *contents, size_t size, size_t nmemb,void *userp);
 
+    CURL* SetHDRModeInitCurl( u16 hdr_mode);
+
     xstreamerErr_t CurlCleanUp( CURL *curl_handle );
 
     xstreamerErr_t ReadRAWFrame( u16 buffer_id, u16 data_type, stream_hal_raw_info *raw_info, bool bypass_gdmacopy = false );
@@ -282,6 +284,10 @@ public:
     xstreamerErr_t InitOverlay();
     xstreamerErr_t SetOverlay(overlayInfo *overlay_Info);
     xstreamerErr_t DisableOverlay(overlayStreamID streamId, overlayAreaID areaId);
+
+    //APIs to set/reset HDR mode
+    xstreamerErr_t SetHDRMode( u16 hdr_mode );
+
 };
 
 #endif
