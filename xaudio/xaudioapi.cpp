@@ -52,6 +52,9 @@ class AudioCodec;
 class AudioDevice;
 
 bool g_debug_enabled = false;
+#ifdef XCAM2
+int16_t amp_counter = 0;
+#endif
 
 struct rdkc_xaudio_
 {
@@ -1019,6 +1022,11 @@ rdkc_xaudio_* xaudio_open(rdkc_xaConfig* config, rdkc_xaOpenMode mode)
   }
   else
   {
+#ifdef XCAM2
+    amp_counter++;
+    LOG_INFO("Turning on the camera amplifier. mode %d amp_counter %d", mode, amp_counter);
+    system("zl38063_test 2 0x02DA 0x0008");
+#endif
 #if !SPAWN_PLAYBACK_THREAD
   	pxa->pcm_buffer = new int16_t[pxa->pcm_buffer_size = 1024*128];//TODO better estimate what we really need
 #endif
@@ -1121,6 +1129,24 @@ size_t xaudio_capture(uint8_t** encodedAudioBuffer, uint8_t** pcmbuffer,/*uint32
 void xaudio_close(rdkc_xaudio* xa)
 {
   rdkc_xaudio_* pxa = (rdkc_xaudio_*)xa;
+
+#ifdef XCAM2
+  if(pxa->mode == rdkc_xaOpenMode_Playback)
+  {
+    amp_counter--;
+
+    if(amp_counter <= 0)
+    {
+      LOG_INFO("Turning off the camera amplifier. mode %d amp_counter %d", pxa->mode, amp_counter);
+      amp_counter = 0;
+      system("zl38063_test 2 0x02DA 0x0000");
+    }
+    else
+    {
+      LOG_INFO("Not turning off the camera amplifier. mode %d amp_counter %d", pxa->mode, amp_counter);
+    }
+  }
+#endif
   #if SPAWN_PLAYBACK_THREAD
   pxa->device->stopPlayback();
    //block until pxa->device->write writes off all the data
