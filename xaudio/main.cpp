@@ -77,7 +77,7 @@ int main(int argc, char *argv[])
   config.format = rdkc_xaAACFormat_ADTS;
   config.sample_rate = 11025;
   config.channel_count = 1;
-
+  printf("\n XUADIO TEST APP \n");
   rdkc_logger_init("LOG.RDK.XAUDIO");
 
   while (true)
@@ -102,15 +102,19 @@ int main(int argc, char *argv[])
         config.codec = rdkx_xaAudoCodec_AAC;
         config.format = rdkc_xaAACFormat_ADTS;
       }
-      else
-      if(strcmp("ULAW", optarg) == 0)
+      else if(strcmp("ULAW", optarg) == 0)
       {
         config.codec = rdkx_xaAudoCodec_G711;
         config.format = rdkc_xaG711Format_ULAW;
       }
+      else if(strcmp("S16_LE", optarg) == 0)
+      {
+        config.codec = rdkx_xaAudoCodec_G711;
+        config.format = rdkc_xaG711Format_S16_LE;
+      }
       else
       {
-        LOG_ERROR("Invalid format: %s", optarg);
+        printf("Invalid format: %s", optarg);
         exit(0);
       }
       break;
@@ -123,7 +127,7 @@ int main(int argc, char *argv[])
       config.channel_count = strtol(optarg, nullptr, 10);
       if(config.channel_count < 1 || config.channel_count > 2)
       {
-        LOG_ERROR("Invalid channels: %d", config.channel_count);
+        printf("Invalid channels: %d", config.channel_count);
         exit(0);
       }
       break;
@@ -131,7 +135,7 @@ int main(int argc, char *argv[])
       case 'd':
       if(strlen(optarg) >= sizeof(config.dump_file))
       {
-        LOG_ERROR("dump file path too long: exceedes %d", sizeof(config.dump_file));
+        printf("dump file path too long: exceedes %d", sizeof(config.dump_file));
         exit(0);
       }
       strncpy(config.dump_file, optarg, sizeof(config.dump_file));
@@ -151,7 +155,7 @@ int main(int argc, char *argv[])
 
   if(optind >= argc)
   {
-    LOG_ERROR("Missing file argument");
+    printf("Missing file argument");
     print_usage();
     exit(0);
   }
@@ -160,10 +164,10 @@ int main(int argc, char *argv[])
 
   if(!file)
   {
-    LOG_ERROR("Failed to open input file %s", argv[optind]);
+    printf("Failed to open input file %s", argv[optind]);
     exit(0);
   }
-
+  printf("Success to open input file \n");
   if(argc > 2)
   {
     strncpy(config.dump_file, argv[2], sizeof(config.dump_file));
@@ -173,11 +177,11 @@ int main(int argc, char *argv[])
 
   if(!pxa)
   {
-    LOG_ERROR("Failed to open pxaudio\n");
+    printf("Failed to open pxaudio\n");
     fclose(file);
     return -1;
   }
-
+  printf("\n XAUDIO Open is successful \n");
   if(mode == rdkc_xaOpenMode_Playback)
   {
     do
@@ -190,6 +194,8 @@ int main(int argc, char *argv[])
       }
 
     } while(readsz == BUFSZ);
+
+    printf("\n XAUDIO Playback is successful \n");
   }
   else
   {
