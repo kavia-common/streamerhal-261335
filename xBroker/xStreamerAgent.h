@@ -256,6 +256,13 @@ class XStreamerAgent
 
     virtual xstreamerErr_t SetHDRMode(u16 hdr_mode) =0;
 
+    /* Digital Pan/Tilt/Zoom APIss */
+
+    virtual xstreamerErr_t SetZoom(u16 buffer_id, u32 width, u32 height, u32 xOffset, u32 yOffset) =0;
+    virtual xstreamerErr_t GetZoom(u16 buffer_id, stream_hal_zoom_info *p_zoom_info) =0;
+    virtual xstreamerErr_t SetPan(u16 buffer_id, int xShift, int yShift) =0; //panning does not need width or height, just the offset for window shifting
+    virtual xstreamerErr_t ResetZoom(u16 buffer_id) =0;
+
     virtual ~XStreamerAgent(){};
 };
 

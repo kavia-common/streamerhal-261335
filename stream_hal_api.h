@@ -52,7 +52,6 @@ typedef signed long long        s64;    /**<   SIGNED 64-bit data type */
 #define STREAM_HAL_FILENAME_LEN          256
 
 /***********************OVERLAY SPECIFIC******************************/
-
 /* Stream ID for Overlay */
 typedef enum stream_hal_overlay_streamID
 {
@@ -128,6 +127,19 @@ enum
     STREAM_HAL_IMG_HL_PROFILE,    // high profile
 };
 
+/** @brief Stream HAL buffers */
+enum {
+    MAIN_BUFFER = 0,
+    SECOND_BUFFER,
+    THIRD_BUFFER,
+    FOURTH_BUFFER,
+    LAST_BUFFER = FOURTH_BUFFER,
+};
+
+/**
+ * @struct stream_hal_vin_param
+ * @brief Structure to define video input parameters.
+ */
 typedef struct stream_hal_vin_param
 {
     u32 vsrc_id;
@@ -286,11 +298,27 @@ typedef struct stream_hal_YUV_buffer_info
     u32 buffer_type;
 } stream_hal_YUV_buffer_info;
 
-/*
-@desc        : API to get HW timer
-@param       : void
-@ret         : HW timer in millisecond
+/**
+* @struct stream_hal_zoom_info
+* @brief Structure to store zoom information
 */
+typedef struct stream_hal_zoom_info
+{
+    int x; //x offset of window
+    int y; // y offset of window
+    int width; // width of window
+    int height; // height of window
+} stream_hal_zoom_info;
+
+/**
+ * @brief Retrieve the current value of the hardware (HW) timer.
+ * 
+ * This function provides access to the current value of the system's
+ * hardware timer. The returned value is typically used for tasks requiring
+ * precise time measurements.
+ * 
+ * @return The current value of the HW timer in milliseconds.
+ */
 unsigned long stream_hal_get_msec(void);
 
 /*
@@ -563,5 +591,30 @@ streamHalErr_t stream_hal_disable_overlay(stream_hal_overlay_streamID streamID, 
                 : -1: STREAM_HAL_FAILURE
 */
 streamHalErr_t stream_hal_check_iav_state();
+
+/**
+* @brief   API to adjust the zoom of the corresponding buffer
+*
+* @param[in] buf_id     Flag used to identify video buffer profile
+* @param[in] width      Width of zoom window
+* @param[in] height     Height of zoom window
+* @param[in] x          Horizontal offset of zoom window
+* @param[in] y          Vertical offset of zoom window
+*
+* @return STREAM_HAL_SUCCESS if successfully set zoom
+*         STREAM_HAL_FAILURE otherwise
+*/
+streamHalErr_t stream_hal_set_zoom(int buf_id, int width, int height, int x, int y);
+
+/**
+* @brief        API to get the zoom of the corresponding buffer
+*
+* @param[in]    buf_id Flag used to identify video stream profile, valid range is 0~3
+* @param[out]   p_stream_zoom Struct to store window zoom
+*
+* @return STREAM_HAL_SUCCESS if successfully get zoom
+*         STREAM_HAL_FAILURE otherwise
+*/
+streamHalErr_t stream_hal_get_zoom(int buf_id, stream_hal_zoom_info *p_stream_zoom);
 
 #endif /* #ifndef _STREAM_HAL_API_H_ */

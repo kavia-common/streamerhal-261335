@@ -856,6 +856,118 @@ int xStream_dynamic_logging() {
 }
 
 /*
+@desc       : Method to get zoom
+@ret        : XSTREAMER_SUCCESS on success
+            : XSTREAMER_FAILURE on failure
+*/
+int xStream_get_zoom(){
+	u16 buffer_id = 0;
+	stream_hal_zoom_info p_zoom_info;
+	memset(&p_zoom_info, 0, sizeof (stream_hal_zoom_info));
+
+	printf("\nEnter buffer id (0-3) : ");
+	scanf("%u", &buffer_id);
+	printf("\nHere is the current zoom for buffer %u", buffer_id);
+	int ret = objConsumer.GetZoom(buffer_id, &p_zoom_info);
+
+	if ( XSTREAMER_SUCCESS == ret ){
+		printf("\nwidth = %u", p_zoom_info.width );
+		printf("\nheight = %u", p_zoom_info.height );
+		printf("\nxOffset = %u", p_zoom_info.x );
+		printf("\nyOffset = %u\n\n", p_zoom_info.y );
+	}
+	else {
+		printf("\nGet Zoom failed!\n");
+	}
+
+	return ret;
+}
+
+/*
+@desc       : Method to set zoom
+@ret        : XSTREAMER_SUCCESS on success
+            : XSTREAMER_FAILURE on failure
+*/
+int xStream_set_zoom(){
+	u16 buffer_id = 0;
+	stream_hal_zoom_info p_zoom_info;
+	memset(&p_zoom_info, 0, sizeof (stream_hal_zoom_info));
+
+	printf("\nEnter buffer id (0-3) : ");
+	scanf("%u", &buffer_id);
+
+	printf("\nEnter width : ");
+	scanf("%u", &p_zoom_info.width);
+	printf("\nEnter height : ");
+	scanf("%u", &p_zoom_info.height);
+	printf("\nEnter xOffset : ");
+	scanf("%u", &p_zoom_info.x);
+	printf("\nEnter yOffset : ");
+	scanf("%u", &p_zoom_info.y);
+	int ret = objConsumer.SetZoom(buffer_id, p_zoom_info.width, p_zoom_info.height, p_zoom_info.x, p_zoom_info.y);
+
+	if ( XSTREAMER_SUCCESS == ret ) {
+		printf("\nSet zoom is called for buffer_id = %d, check if settings are applied by calling application with it's GET option\n", buffer_id);
+	}
+	else {
+		printf("\nSet Zoom failed!\n");
+	}
+
+	return ret;
+}
+
+/*
+@desc       : Method to set pan
+@ret        : XSTREAMER_SUCCESS on success
+            : XSTREAMER_FAILURE on failure
+*/
+int xStream_set_pan(){
+	u16 buffer_id = 0;
+	int xShift = 0;
+	int yShift = 0;
+
+	printf("\nEnter buffer id (0-3) : ");
+	scanf("%u", &buffer_id);
+	printf("\nEnter xShift : ");
+	scanf("%u", &xShift);
+	printf("\nEnter yShift : ");
+	scanf("%u", &yShift);
+
+	int ret = objConsumer.SetPan(buffer_id, xShift, yShift);
+
+	if ( XSTREAMER_SUCCESS == ret ) {
+		printf("\nSet Pan is called for buffer_id = %d, check if settings are applied by calling application with the GET ZOOM option\n", buffer_id);
+	}
+	else {
+		printf("\nSet Pan failed!\n");
+	}
+
+	return ret;
+}
+
+/*
+@desc       : Method to reset zoom
+@ret        : XSTREAMER_SUCCESS on success
+            : XSTREAMER_FAILURE on failure
+*/
+int xStream_reset_zoom(){
+	u16 buffer_id = 0;
+
+	printf("\nEnter buffer id (0-3) : ");
+	scanf("%u", &buffer_id);
+	int ret = objConsumer.ResetZoom(buffer_id);
+
+	if ( XSTREAMER_SUCCESS == ret ) {
+		printf("\nReset Zoom is called for buffer_id = %d, check if settings are applied by calling application with the GET ZOOM option\n", buffer_id);
+	}
+	else {
+		printf("\nReset Zoom failed!\n");
+	}
+
+	return ret;
+}
+
+/*
 @desc       : Method to print test options
 @ret        : XSTREAMER_SUCCESS on success
 */
@@ -877,7 +989,11 @@ int xStream_usage(){
 	printf("\n14 --> SET STREAM BITRATE");
 	printf("\n15 --> SET OVERLAY");
 	printf("\n16 --> DISABLE OVERLAY");
-	printf("\n17 --> DYNAMIC LOGGING\n");
+	printf("\n17 --> DYNAMIC LOGGING");
+	printf("\n18 --> GET ZOOM");
+	printf("\n19 --> SET ZOOM");
+	printf("\n20 --> SET PAN");
+	printf("\n21 --> RESET ZOOM\n");
 	return XSTREAMER_SUCCESS;
 }
 
@@ -942,6 +1058,18 @@ int main(int argc, char **argv) {
 					break;
 				case 17:
 					xStream_dynamic_logging();
+					break;
+				case 18:
+					xStream_get_zoom();
+					break;
+				case 19:
+					xStream_set_zoom();
+					break;
+				case 20:
+					xStream_set_pan();
+					break;
+				case 21:
+					xStream_reset_zoom();
 					break;
 				default:
 					RDK_LOG( RDK_LOG_ERROR, "LOG.RDK.XSTREAM","%s(%d) :xStream test app: Please enter a valid option\n", __FILE__, __LINE__ );

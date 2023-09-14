@@ -107,12 +107,18 @@ private:
     u32 readBitrateIndex;
     u32 remBitrateLength;
 
+    u32 readZoomIndex;
+    u32 remZoomLength;
+
     //static streamBitrateConfig* strmBitrateConfig;
 
     //static u32 strmRemLength;
 
     u32 width;
     u32 height;
+
+    u32 xOffset;
+    u32 yOffset;
 
     u32 remConfigLength;
     u32 readConfigIndex;
@@ -218,6 +224,10 @@ private:
     static size_t AudioStreamConfigDataCB(char *contents, size_t size, size_t nmemb,void *userp);
     size_t ParseAudioStreamConfigData(char *contents, size_t size, size_t nmemb,void *userp);
 
+    static size_t ZoomCB(char *contents, size_t size, size_t nmemb, void *userp);
+    size_t ParseZoom(char *contents, size_t size, size_t nmemb, void *userp);
+    CURL* GetZoomConfigInitCurl(u16 buffer_id);
+
     CURL* SetHDRModeInitCurl( u16 hdr_mode);
 
     xstreamerErr_t CurlCleanUp( CURL *curl_handle );
@@ -259,6 +269,10 @@ public:
     xstreamerErr_t GetStreamBitrateConfig( u16 consumer_id, stream_hal_bitrate_config* pbitrateConf);
     xstreamerErr_t SetStreamBitrateConfig( u16 consumer_id, stream_hal_bitrate_config* pbitrateConf);
     xstreamerErr_t DynamicLogging( const char *moduleName, const char *loggingLevel);
+    xstreamerErr_t SetZoom(u16 buffer_id, u32 width, u32 height, u32 xOffset, u32 yOffset);
+    xstreamerErr_t GetZoom(u16 buffer_id, stream_hal_zoom_info *pconf);
+    xstreamerErr_t SetPan(u16 buffer_id, int xShift, int yShift);
+    xstreamerErr_t ResetZoom(u16 buffer_id);
 
 #if 0
     curlInfo StreamInit( int stream_id, int format, int av_flag );

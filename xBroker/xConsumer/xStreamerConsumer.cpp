@@ -6165,3 +6165,372 @@ xstreamerErr_t XStreamerConsumer::DynamicLogging(const char *moduleName, const c
     RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) :DynamicLogging done\n",__FILE__, __LINE__);
     return XSTREAMER_SUCCESS;
 }
+
+/*
+@desc       : API to set the zoom of a video buffer
+@param      : Flag used to identify video stream buffer, valid range is 0~3
+            : width of zoom box
+            : height of zoom box
+            : xOffset of bottom left corner of zoom
+            : yOffset of bottom left corner of zoom
+@ret        :  0: XSTREAMER_SUCCESS
+            : -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerConsumer::SetZoom(u16 buffer_id, u32 width, u32 height, u32 xOffset, u32 yOffset)
+{
+    RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAMs","%s(%d) :SetZoom called\n",__FILE__, __LINE__);
+
+    CURL *curl_handle;
+    CURLcode res;
+    char startRequest[500] = {'\0'};
+    sprintf( startRequest, "127.0.0.1:8010/SetZoom&keyvalue=%d&width=%lu&height=%lu&xOffset=%lu&yOffset=%lu&", buffer_id, width, height, xOffset, yOffset);
+
+    curl_global_init( CURL_GLOBAL_ALL );
+    curl_handle = curl_easy_init(  );
+    if( curl_handle ==  NULL ) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to initialize the CURL - SetZoom\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+    curl_easy_setopt( curl_handle, CURLOPT_URL, startRequest );//setting the URL
+    curl_easy_setopt( curl_handle, CURLOPT_USERAGENT, "libcurl-agent/1.0" );
+
+    //Perform the operation
+    if( XSTREAMER_SUCCESS != PerformRequestedOperation(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to perform the operation - SetZoom\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    //Close the CURL
+    if( XSTREAMER_SUCCESS != CurlCleanUp(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to release the CURL handle\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : SetZoom done\n",__FILE__, __LINE__);
+    return XSTREAMER_SUCCESS;
+}
+
+/*
+@desc       : API to set the pan of a video buffer
+@param      : Flag used to identify video stream buffer, valid range is 0~3
+            : x shift of zoom window
+            : y shift of zoom window
+@ret        :  0: XSTREAMER_SUCCESS
+            : -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerConsumer::SetPan(u16 buffer_id, int xShift, int yShift)
+{
+    RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) :SetPan called\n",__FILE__, __LINE__);
+
+    CURL *curl_handle;
+    CURLcode res;
+    char startRequest[100] = {'\0'};
+    sprintf( startRequest, "127.0.0.1:8010/SetPan&keyvalue=%d&xShift=%d&yShift=%d&", buffer_id, xShift, yShift);
+
+    curl_global_init( CURL_GLOBAL_ALL );
+    curl_handle = curl_easy_init(  );
+    if( curl_handle ==  NULL ) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to initialize the CURL - SetZoom\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+    curl_easy_setopt( curl_handle, CURLOPT_URL, startRequest );//setting the URL
+    curl_easy_setopt( curl_handle, CURLOPT_USERAGENT, "libcurl-agent/1.0" );
+
+    //Perform the operation
+    if( XSTREAMER_SUCCESS != PerformRequestedOperation(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to perform the operation - SetPan\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    //Close the CURL
+    if( XSTREAMER_SUCCESS != CurlCleanUp(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to release the CURL handle\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : SetPan done\n",__FILE__, __LINE__);
+    return XSTREAMER_SUCCESS;
+}
+
+/*
+@desc       : API to reset zoom of the corresponding buffer
+@param      : Flag used to identify video stream buffer, valid range is 0~3
+@ret        :  0: XSTREAMER_SUCCESS
+            : -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerConsumer::ResetZoom(u16 buffer_id)
+{
+    RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAMs","%s(%d) :ResetZoom called\n",__FILE__, __LINE__);
+
+    CURL *curl_handle;
+    CURLcode res;
+    char startRequest[500] = {'\0'};
+    sprintf( startRequest, "127.0.0.1:8010/ResetZoom&keyvalue=%d&", buffer_id);
+
+    curl_global_init( CURL_GLOBAL_ALL );
+    curl_handle = curl_easy_init(  );
+    if( curl_handle ==  NULL ) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to initialize the CURL - SetZoom\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+    curl_easy_setopt( curl_handle, CURLOPT_URL, startRequest );//setting the URL
+    curl_easy_setopt( curl_handle, CURLOPT_USERAGENT, "libcurl-agent/1.0" );
+
+    //Perform the operation
+    if( XSTREAMER_SUCCESS != PerformRequestedOperation(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to perform the operation - ResetZoom\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    //Close the CURL
+    if( XSTREAMER_SUCCESS != CurlCleanUp(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to release the CURL handle\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : ResetZoom done\n",__FILE__, __LINE__);
+    return XSTREAMER_SUCCESS;
+}
+
+/*
+@desc   : API to parse the zoom from producer
+@param  : Data read
+        : Size of the data
+        : nmemb
+        : User input
+@ret    :  Size of the data with needed contents
+*/
+size_t XStreamerConsumer::ParseZoom(char *contents, size_t size, size_t nmemb,void *userp)
+{
+    RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : ParseZoom called\n",__FILE__, __LINE__);
+
+    //Check if the content read from the socket is empty or not
+    if( NULL == contents) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Empty content !!!\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    size_t realsize = size * nmemb;
+    u32  contentSize = (u32)realsize;
+    static int hasReadSize=0;
+
+    RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : bufferize:%d\n",__FILE__, __LINE__,contentSize);
+
+    hasReadSize = 0;
+    //Extract zoom width
+    if( 0 != contentSize && 0 == readZoomIndex && (NULL != contents ) ) {
+        if( 0 ==  hasReadSize) {
+            remZoomLength = sizeof(width);
+            hasReadSize = 1;
+        }
+
+        //Reading the zoom width from the contents
+        if( remZoomLength < contentSize ) {
+            memcpy( &width, contents, remZoomLength );
+            if( remZoomLength != contentSize) {
+                memmove( contents, contents+remZoomLength,contentSize - remZoomLength );
+            }
+            contentSize -=  remZoomLength;
+            remZoomLength = 0;
+            readZoomIndex++;
+            hasReadSize = 0;
+            RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : Zoom width:%ld, %s\n",__FILE__, __LINE__,width, contents);
+        }
+        else if(remZoomLength == contentSize) {
+            memcpy( &width, contents, remZoomLength );
+            contentSize -=  remZoomLength;
+            remZoomLength = 0;
+            readZoomIndex++;
+            hasReadSize = 0;
+        }
+
+        //Content is empty
+        else if ( remZoomLength > contentSize ) {
+            memcpy(&width, contents, contentSize);
+            //cpyIndex += contentSize;
+            remZoomLength -= contentSize ;
+            contentSize = 0;
+        }
+    }//  End if- Extracting zoom height
+
+    //Extract zoom height
+    if( 0 != contentSize && 1 == readZoomIndex && (NULL != contents ) ) {
+        if( 0 ==  hasReadSize) {
+            remZoomLength = sizeof(height);
+            hasReadSize = 1;
+        }
+
+        //Reading the zoom width from the contents
+        if( remZoomLength <= contentSize ) {
+            memcpy( &height, contents, remZoomLength );
+            memmove( contents, contents+remZoomLength,contentSize - remZoomLength);
+            contentSize -=  remZoomLength;
+            remZoomLength = 0;
+            readZoomIndex++;
+            hasReadSize = 0;
+            RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : Zoom height:%ld, %s\n",__FILE__, __LINE__,height, contents);
+        }
+        //Content is empty
+        else if ( remZoomLength > contentSize ) {
+            memcpy(&height, contents, contentSize);
+            //cpyIndex += contentSize;
+            remZoomLength -= contentSize ;
+            contentSize = 0;
+        }
+    }//  End if- Extracting zoom width
+
+    //Extract zoom xOffset
+    if( 0 != contentSize && 2 == readZoomIndex && (NULL != contents ) ) {
+        if( 0 ==  hasReadSize) {
+            remZoomLength = sizeof(xOffset);
+            hasReadSize = 1;
+        }
+
+        //Reading the zoom width from the contents
+        if( remZoomLength <= contentSize ) {
+            memcpy( &xOffset, contents, remZoomLength );
+            memmove( contents, contents+remZoomLength,contentSize - remZoomLength);
+            contentSize -=  remZoomLength;
+            remZoomLength = 0;
+            readZoomIndex++;
+            hasReadSize = 0;
+            RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : Zoom xOffset:%ld, %s\n",__FILE__, __LINE__,xOffset, contents);
+        }
+        //Content is empty
+        else if ( remZoomLength > contentSize ) {
+            memcpy(&xOffset, contents, contentSize);
+            //cpyIndex += contentSize;
+            remZoomLength -= contentSize ;
+            contentSize = 0;
+        }
+    }//  End if- Extracting zoom xOffset
+
+    //Extract zoom yOffset
+    if( 0 != contentSize && 3 == readZoomIndex && (NULL != contents ) ) {
+        if( 0 ==  hasReadSize) {
+            remZoomLength = sizeof(yOffset);
+            hasReadSize = 1;
+        }
+
+        //Reading the zoom width from the contents
+        if( remZoomLength <= contentSize ) {
+            memcpy( &yOffset, contents, remZoomLength );
+            memmove( contents, contents+remZoomLength,contentSize - remZoomLength);
+            contentSize -=  remZoomLength;
+            remZoomLength = 0;
+            readZoomIndex++;
+            hasReadSize = 0;
+            RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : Zoom yOffset:%ld, %s\n",__FILE__, __LINE__,yOffset, contents);
+        }
+        //Content is empty
+        else if ( remZoomLength > contentSize ) {
+            memcpy(&yOffset, contents, contentSize);
+            //cpyIndex += contentSize;
+            remZoomLength -= contentSize ;
+            contentSize = 0;
+        }
+    }//  End if- Extracting zoom yOffset
+
+    RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : ParseZoom done\n",__FILE__, __LINE__);
+    return realsize;
+}
+
+/*
+ * @brief : Callback API to read the buffer zoom
+ * @param : Data read
+          : Size as always 1
+          : nmemb as size of the data
+          : User Data(pointer to the object)
+ * @ret   : Size of the data with needed contents
+*/
+size_t XStreamerConsumer::ZoomCB(char *contents, size_t size, size_t nmemb, void *userp)
+{
+    size_t ret = 0;
+    ret = static_cast<XStreamerConsumer*> (userp)->ParseZoom(contents,size,nmemb,userp);
+    return ret;
+}
+
+/*
+@desc       : API to initialize the CURL for reading zoom configuration
+@param      : Flag used to identify buffer, valid range is 0~3
+@ret        :  0: XSTREAMER_SUCCESS
+            : -1: XSTREAMER_FAILURE
+*/
+CURL* XStreamerConsumer::GetZoomConfigInitCurl(u16 buffer_id)
+{
+    RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) :GetZoomConfigInitCurl called\n",__FILE__, __LINE__);
+
+    CURL *curl_handle = NULL;
+    CURLcode res;
+    char startRequest[100] = {'\0'};
+    sprintf(startRequest, "127.0.0.1:8010/GetZoom&keyvalue=%d&", buffer_id);
+
+    curl_global_init( CURL_GLOBAL_ALL );
+    curl_handle = curl_easy_init( );
+    if(curl_handle ==  NULL) {
+        return curl_handle;
+    }
+#if (defined S5L) || (defined S2L35M)
+    // Since libcurl 7.66.0, requires option CURLOPT_HTTP09_ALLOWED set to 1L to allow HTTP/0.9 responses.
+    curl_easy_setopt( curl_handle, CURLOPT_HTTP09_ALLOWED, 1L);
+#endif
+    curl_easy_setopt( curl_handle, CURLOPT_URL, startRequest );//setting the URL
+    curl_easy_setopt(curl_handle, CURLOPT_WRITEFUNCTION, XStreamerConsumer::ZoomCB); //registering callback function for reading the buffer
+    curl_easy_setopt(curl_handle, CURLOPT_WRITEDATA, this);
+    curl_easy_setopt(curl_handle, CURLOPT_USERAGENT, "libcurl-agent/1.0" );
+
+    RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : GetStreamConfigInitCurl done\n",__FILE__, __LINE__);
+    return curl_handle;
+}
+
+/*
+@desc       : API to read the zoom of the specific video buffer
+@param      : buffer_id used to identify video stream profile, valid range is 0~3
+            : zoom info structure to store information
+@ret        :  0: XSTREAMER_SUCCESS
+            : -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerConsumer::GetZoom(u16 buffer_id, stream_hal_zoom_info *pconf)
+{
+  RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.XSTREAM","%s(%d) : GetZoom called\n",__FILE__, __LINE__);
+
+    CURL *curl_handle;
+
+    // Initialize CURL for reading the stream configuration
+    curl_handle = GetZoomConfigInitCurl(buffer_id);
+    if( curl_handle == NULL ) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Curl handle did not initalize\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    //Perform the operation
+    if( XSTREAMER_SUCCESS != PerformRequestedOperation(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to perform the operation - Get Zoom\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    // Return back the config data read from the Xstreamer
+    if(NULL != pconf) {
+        pconf->height = height;
+        pconf->width = width;
+        pconf->x = xOffset;
+        pconf->y = yOffset;
+    }
+#ifdef OPTIMIZED_PARSER
+    if (NULL != configBuffer) {
+        free(configBuffer);
+        configBuffer = NULL;
+	}
+    //reset the buffer size
+    configBufferSize = 0;
+#endif
+
+    //Close the CURL
+    if( XSTREAMER_SUCCESS != CurlCleanUp(curl_handle)) {
+        RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Failed to release the CURL handle\n",__FILE__, __LINE__);
+        return XSTREAMER_FAILURE;
+    }
+
+    RDK_LOG(RDK_LOG_DEBUG, "LOG.RDK.XSTREAM","%s(%d) : GetZoom done %d*%d xOffset %d yOffset %d \n", __FILE__, __LINE__, pconf->width, pconf->height, pconf->x, pconf->y);
+    return XSTREAMER_SUCCESS;
+}

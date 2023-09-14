@@ -2335,6 +2335,125 @@ xstreamerErr_t XStreamerProducer::SetHDRMode( u16 hdr_mode )
 }
 
 /*
+@desc		: API to set zoom
+@param		: Buffer ID
+		: Width of zoomed video
+		: Height of zoomed video
+		: X coordinate of lower left corner
+		: Y coordinate of lower left corner
+@ret		:  0: XSTREAMER_SUCCESS
+		: -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerProducer::SetZoom(u16 buffer_id, u32 width, u32 height, u32 xOffset, u32 yOffset)
+{
+#ifdef S5L
+	if( XSTREAMER_SUCCESS != stream_hal_set_zoom(buffer_id, width, height, xOffset, yOffset))
+	{
+		RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : SetZoom failed.\n", __FILE__, __LINE__);
+		return XSTREAMER_FAILURE;
+	}
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : SetZoom success\n", __FILE__, __LINE__);
+	return XSTREAMER_SUCCESS;
+#else
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : SetZoom not available\n", __FILE__, __LINE__);
+	return XSTREAMER_SUCCESS;
+#endif
+}
+/*
+@desc		: API to get zoom
+@param		: Buffer ID
+		: Struct to store zoom info
+@ret		:  0: XSTREAMER_SUCCESS
+		: -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerProducer::GetZoom(u16 buffer_id, stream_hal_zoom_info *p_zoom_info)
+{
+#ifdef S5L
+	if( XSTREAMER_SUCCESS != stream_hal_get_zoom(buffer_id, p_zoom_info))
+	{
+		RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : GetZoom failed.\n", __FILE__, __LINE__);
+		return XSTREAMER_FAILURE;
+	}
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : GetZoom success\n", __FILE__, __LINE__);
+	return XSTREAMER_SUCCESS;
+#else
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : GetZoom not available\n", __FILE__, __LINE__);
+	return XSTREAMER_SUCCESS;
+#endif
+}
+
+/*
+@desc		: API to set Pan
+@param		: Buffer ID
+		: X offset of window shift
+		: Y offset of window shift
+@ret		:  0: XSTREAMER_SUCCESS
+		: -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerProducer::SetPan(u16 buffer_id, int xShift, int yShift)
+{
+	// first obtain height and width of current zoom
+#ifdef S5L
+	stream_hal_zoom_info zoomInfo = {0};
+
+	if( XSTREAMER_SUCCESS != stream_hal_get_zoom(buffer_id, &zoomInfo))
+	{
+		RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : SetPan failed - GetZoom failure.\n", __FILE__, __LINE__);
+		return XSTREAMER_FAILURE;
+	}
+
+	//get current zoom height and width, which will not change
+	int height = zoomInfo.height;
+	int width = zoomInfo.width;
+	// apply shift to window
+	int xOffset = zoomInfo.x + xShift;
+	int yOffset = zoomInfo.y + yShift;
+
+	// set zoom with same height and width, but different offset
+	if(XSTREAMER_SUCCESS != stream_hal_set_zoom(buffer_id, width, height, xOffset, yOffset))
+	{
+		RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : SetPan failed.\n", __FILE__, __LINE__);
+		return XSTREAMER_FAILURE;
+	}
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : SetPan success\n", __FILE__, __LINE__);
+	return XSTREAMER_SUCCESS;
+#else
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : SetPan not available\n", __FILE__, __LINE__);
+	return XSTREAMER_SUCCESS;
+#endif
+}
+
+/*
+@desc		: API to reset Zoom
+@param		: Buffer ID
+@ret		:  0: XSTREAMER_SUCCESS
+		: -1: XSTREAMER_FAILURE
+*/
+xstreamerErr_t XStreamerProducer::ResetZoom(u16 buffer_id)
+{
+#ifdef S5L
+	// check that buffer_id is valid and non-zero
+	if (buffer_id < 1 || buffer_id >= STREAM_HAL_SRC_BUFFER_NUM_MAX)
+	{
+		RDK_LOG(RDK_LOG_WARN,"LOG.RDK.XSTREAM","%s(%d) : ResetZoom failed - invalid buffer ID.\n", __FILE__, __LINE__);
+		return XSTREAMER_FAILURE;
+	}
+	// Setting the zoom window to be 0x0 automatically returns it to its original size
+	if (XSTREAMER_SUCCESS != stream_hal_set_zoom(buffer_id, 0, 0, 0, 0))
+	{
+		RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : ResetZoom failed - Failed HAL reset_zoom.\n", __FILE__, __LINE__);
+		return XSTREAMER_FAILURE;
+	}
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : ResetZoom success\n", __FILE__, __LINE__);
+	return XSTREAMER_SUCCESS;
+#else
+	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.XSTREAM","%s(%d) : ResetZoom not available\n", __FILE__, __LINE__);
+	return XSTREAMER_SUCCESS;
+#endif
+}
+
+
+/*
 @desc		: API to get hardware time
 @param		: Nil
 @ret		: time in milliseconds
@@ -2360,7 +2479,7 @@ xstreamerErr_t XStreamerProducer::CheckStreamState(int stream_id)
 	}
 
 	//Check if stream state is encoding or not
-	if( XSTREAMER_SUCCESS != stream_hal_check_stream_state(stream_id)) {
+	if ( XSTREAMER_SUCCESS != stream_hal_check_stream_state(stream_id)) {
 		RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.XSTREAM","%s(%d) : Stream %d is not in encoding state. CheckStreamState failed\n", __FILE__, __LINE__, stream_id);
 		return XSTREAMER_FAILURE;
 	}

@@ -272,6 +272,13 @@ class XStreamerProducer : public XStreamerAgent
     /* HDR APIs */
     xstreamerErr_t SetHDRMode( u16 hdr_mode );
 
+    /* Digital Pan/Tilt/Zoom APIs s*/
+
+    xstreamerErr_t SetZoom(u16 buffer_id, u32 width, u32 height, u32 xOffset, u32 yOffset);
+    xstreamerErr_t GetZoom(u16 buffer_id, stream_hal_zoom_info *p_zoom_info);
+    xstreamerErr_t SetPan(u16 buffer_id, int xShift, int yShift); //panning does not need width or height, just the offset for the window shift
+    xstreamerErr_t ResetZoom(u16 buffer_id);
+
     /*API to get the hardware time */
     unsigned long GetTime();
 
