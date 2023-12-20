@@ -56,8 +56,7 @@ typedef enum
 typedef enum 
 {
   rdkc_xaG711Format_ALAW,
-  rdkc_xaG711Format_ULAW,
-  rdkc_xaG711Format_S16_LE
+  rdkc_xaG711Format_ULAW
 } rdkc_xaG711Format;
 
 struct rdkc_xaudio_;
@@ -75,8 +74,6 @@ typedef struct
   uint32_t sample_rate;
 
   uint32_t channel_count;
-
-  uint16_t period_size;
 
   /*
     the dump file can be played on xcam2 with: aplay -r 44000 -c 2 -f S16_LE /opt/output.pcm

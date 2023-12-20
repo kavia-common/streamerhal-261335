@@ -647,15 +647,7 @@ public:
       sample_rate = pxa->config.sample_rate;
     }
 
-    if(pxa->config.period_size == 0)
-    {
-      period_size = 1024; //1024 working good so far
-
-    }
-    else
-    {
-      period_size = pxa->config.period_size;
-    }
+    period_size = 1024;//1024 working good so far
 
     //TODO support SND_PCM_NONBLOCK | SND_PCM_ASYNC
     if(pxa->mode == rdkc_xaOpenMode_Playback)
@@ -684,11 +676,6 @@ public:
         ALSA_CHK_1( snd_pcm_hw_params_set_format(pcm, params, SND_PCM_FORMAT_MU_LAW) );
 	format=SND_PCM_FORMAT_MU_LAW;
       }
-      else if(pxa->config.format == rdkc_xaG711Format_S16_LE)
-      {
-        ALSA_CHK_1( snd_pcm_hw_params_set_format(pcm, params, SND_PCM_FORMAT_S16_LE) );
-	format=SND_PCM_FORMAT_S16_LE;
-      }
       else
       {
         LOG_ERROR("unexpected g711 format %d", pxa->config.format);
@@ -700,13 +687,13 @@ public:
       ALSA_CHK_1( snd_pcm_hw_params_set_format(pcm, params, format) );
       frame_size = 2;
     }
-
+      
     ALSA_CHK_1( snd_pcm_hw_params_set_access(pcm, params, SND_PCM_ACCESS_RW_INTERLEAVED) );
     ALSA_CHK_1( snd_pcm_hw_params_set_period_size_near(pcm, params, &period_size, 0) );
     ALSA_CHK_1( snd_pcm_hw_params_set_rate_near(pcm, params, &sample_rate, 0));
     ALSA_CHK_1( snd_pcm_hw_params_set_channels(pcm, params, channel_count) );
     ALSA_CHK_1( snd_pcm_hw_params(pcm, params) );
-
+    
     snd_pcm_hw_params_get_period_size(params, &period_size, 0);
     snd_pcm_hw_params_get_buffer_size(params, &buffer_size);
     ALSA_CHK_1(snd_pcm_sw_params_current(pcm, swparams));
@@ -716,7 +703,7 @@ public:
     else
        start_threshold = 1;
     ALSA_CHK_1(snd_pcm_sw_params_set_start_threshold(pcm, swparams, start_threshold));
-
+    
     ALSA_CHK_1(snd_pcm_sw_params_set_stop_threshold(pcm, swparams, buffer_size));
     bits_per_sample = snd_pcm_format_physical_width(format);
     bits_per_frame = bits_per_sample * channel_count;
@@ -752,12 +739,12 @@ public:
       int frames = num_frames;
       if(!pcm)
       {
-        LOG_ERROR("Invalid alsa handle!!");
+        LOG_DEBUG("Invalid alsa handle!!");
         return;
       }
 
       #if SPAWN_PLAYBACK_THREAD
-      std::lock_guard<std::mutex> lock(pxa->playbackMutex_);
+      std::lock_guard<std::mutex> lock(pxa->playbackMutex_); 
 
       if (frames < period_size) {
         LOG_DEBUG("No of frame %d is less than period_size %d", frames,period_size);
@@ -766,16 +753,16 @@ public:
       }
 
       #endif
-
+      
       while(frames > 0)
       {
         snd_pcm_sframes_t  ret = snd_pcm_writei(pcm, pcm_buffer, frames);
-
-	if (ret == -EAGAIN || (ret >= 0 && ret < frames))
-	{
+      	
+	if (ret == -EAGAIN || (ret >= 0 && ret < frames)) 
+	{	
 		snd_pcm_wait(pcm, 1000);
 	}
-	else if (ret == -EPIPE)
+	else if (ret == -EPIPE) 
 	{
 		LOG_DEBUG("write error[-EPIPE]: %s\n", snd_strerror(ret));
         	xrun(SND_PCM_STREAM_PLAYBACK);
@@ -800,7 +787,7 @@ public:
 		break;
       	}
 
-	if (ret > 0)
+	if (ret > 0) 
 	{
                         frames -= ret;
                         pcm_buffer += ret * bits_per_frame / 8;
@@ -945,7 +932,7 @@ public:
            LOG_DEBUG("PlayBackThread::ring buffer is empty");
            usleep(100);
            continue;
-        }
+        } 
 #endif
         uint8_t buffer[period_size];
 	int bytesRead = ring->get(buffer,period_size);
@@ -958,7 +945,7 @@ public:
    LOG_INFO("PlayBackThread::Done with the playback");
    return;
  }
-
+ 
  void stopPlayback()
  {
    LOG_INFO("Sending signal to stop playback thread!");
@@ -966,7 +953,7 @@ public:
    signalPlayback(false);
    playing = false;
  }
-#endif
+#endif 
 
 private:
   snd_pcm_t* pcm;
@@ -1078,11 +1065,11 @@ size_t xaudio_playback(uint8_t* buffer, size_t size, rdkc_xaudio* xa)
      pxa->device->put((uint8_t*)pxa->pcm_buffer, num_frames);
 #endif
 
-     //if not playing already send the signal to start playing
+//if not playing already send the signal to start playing
      if(!pxa->device->isPlaying())
      {
 	LOG_INFO("Sending signal to playback");
-	pxa->device->signalPlayback(true);
+	pxa->device->signalPlayback(true);	
      }
      return size;
  }
