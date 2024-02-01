@@ -1147,7 +1147,6 @@ xstreamerErr_t XStreamerConsumer::ExtractAudioConfigBuffer(size_t size)
 
     //sample rate
     memcpy((u8 *)(&strmAudioConfig->sample_rate), tmpBuffer, sizeof(strmAudioConfig->sample_rate));
-    return XSTREAMER_SUCCESS;
 }
 
 /*
@@ -1272,7 +1271,6 @@ xstreamerErr_t XStreamerConsumer::ExtractBitrateConfigBuffer(size_t size)
 
     //vbr_max_bitrate
     memcpy((u8 *)(&strmBitrateConfig.vbr_max_bitrate), tmpBuffer, sizeof(strmBitrateConfig.vbr_max_bitrate));
-    return XSTREAMER_SUCCESS;
 }
 
 #endif
@@ -3026,7 +3024,6 @@ bool XStreamerConsumer::ReleaseConsumerResources(bool isAudio)
 		frameInfoAudio = NULL;
 	}
 #endif //end OPTIMIZED_PARSER
-	return true;
 }
 
 /**
@@ -3153,7 +3150,6 @@ int XStreamerConsumer::GetActiveSocket( s32 stream_id, int format, int av_flag )
         }
         return sockfd;
     }
-    return 0;
 }
 /*
 @desc       : To release the socket and close the connection with producer
