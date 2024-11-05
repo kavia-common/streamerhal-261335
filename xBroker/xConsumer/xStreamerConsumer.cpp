@@ -282,10 +282,9 @@ xstreamerErr_t XStreamerConsumer::GetSourceBufferResolution(u16 buffer_id, u32 &
     if( curl_handle ==  NULL ) {
         return -1;
     }
-#if (defined S5L) || (defined S2L35M)
-    // Since libcurl 7.66.0, requires option CURLOPT_HTTP09_ALLOWED set to 1L to allow HTTP/0.9 responses.
+    /*the server is responding with an HTTP/0.9 response, which is a very old version of the HTTP protocol. By default, curl is set to only allow HTTP/1.0 and above.
+    To allow curl to handle HTTP/0.9 responses, use the --http0.9 [CURLOPT_HTTP09_ALLOWED] option.*/
     curl_easy_setopt( curl_handle, CURLOPT_HTTP09_ALLOWED, 1L);
-#endif
     curl_easy_setopt( curl_handle, CURLOPT_URL, startRequest );//setting the URL
     curl_easy_setopt( curl_handle, CURLOPT_WRITEFUNCTION, XStreamerConsumer::SourceBufferResolutionCB); //registering callback function for reading the buffer
     curl_easy_setopt(curl_handle, CURLOPT_WRITEDATA, this);
